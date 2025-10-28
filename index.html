@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Código de Barras</title>
+    
+    <!-- Bulma CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- JsBarcode para códigos de barras -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    
+    <!-- QRCode.js para QR Codes -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+    
+    <!-- SheetJS para Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- jsPDF para PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- PapaParse para CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Título -->
+        <div class="has-text-centered mb-5">
+            <h1 class="title is-1 has-text-white">
+                <i class="fas fa-barcode"></i> Gerador de Código de Barras
+            </h1>
+        </div>
+        
+        <!-- Formulário de Entrada -->
+        <div class="columns is-centered">
+            <div class="column is-10">
+                <div class="box">
+                    <h2 class="title is-4">
+                        <i class="fas fa-plus-circle"></i> Adicionar Produto
+                    </h2>
+                    
+                    <form id="productForm">
+                        <div class="columns is-multiline">
+                            <div class="column is-6">
+                                <div class="field">
+                                    <label class="label">Descrição do Produto</label>
+                                    <div class="control has-icons-left">
+                                        <input class="input" type="text" id="productDescription" placeholder="Ex: Cimento 50kg" required>
+                                        <span class="icon is-small is-left">
+                                            <i class="fas fa-box"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="column is-3">
+                                <div class="field">
+                                    <label class="label">Unidade</label>
+                                    <div class="control has-icons-left">
+                                        <div class="select is-fullwidth">
+                                            <select id="productUnit">
+                                                <option value="un">Un (Unidade)</option>
+                                                <option value="kg">Kg (Quilograma)</option>
+                                                <option value="g">g (Grama)</option>
+                                                <option value="ton">Ton (Tonelada)</option>
+                                                <option value="sc">Sc (Saco)</option>
+                                                <option value="m">m (Metro Linear)</option>
+                                                <option value="m²">m² (Metro Quadrado)</option>
+                                                <option value="m³">m³ (Metro Cúbico)</option>
+                                                <option value="cm">cm (Centímetro)</option>
+                                                <option value="mm">mm (Milímetro)</option>
+                                                <option value="pol">Pol (Polegada)</option>
+                                                <option value="ft">Ft (Pé)</option>
+                                                <option value="pc">Pç (Peça)</option>
+                                                <option value="cx">Cx (Caixa)</option>
+                                                <option value="pct">Pct (Pacote)</option>
+                                                <option value="barra">Barra</option>
+                                                <option value="rolo">Rolo</option>
+                                                <option value="lata">Lata</option>
+                                                <option value="galao">Galão</option>
+                                                <option value="balde">Balde</option>
+                                                <option value="l">L (Litro)</option>
+                                                <option value="ml">mL (Mililitro)</option>
+                                                <option value="tubo">Tubo</option>
+                                                <option value="placa">Placa</option>
+                                                <option value="telha">Telha</option>
+                                                <option value="bloco">Bloco</option>
+                                                <option value="tijolo">Tijolo</option>
+                                            </select>
+                                        </div>
+                                        <span class="icon is-small is-left">
+                                            <i class="fas fa-ruler"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="column is-5">
+                                <div class="field">
+                                    <label class="label">Código</label>
+                                    <div class="field has-addons">
+                                        <div class="control is-expanded has-icons-left">
+                                            <input class="input" type="text" id="productCode" placeholder="Ex: 7891234567890" required>
+                                            <span class="icon is-small is-left">
+                                                <i class="fas fa-barcode"></i>
+                                            </span>
+                                        </div>
+                                        <div class="control">
+                                            <button type="button" class="button is-info" onclick="generateAutoCode()" title="Gerar código automático">
+                                                <span class="icon">
+                                                    <i class="fas fa-magic"></i>
+                                                </span>
+                                                <span>Gerar</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="column is-4">
+                                <div class="field">
+                                    <label class="label">Tipo de Código</label>
+                                    <div class="control">
+                                        <div class="select is-fullwidth">
+                                            <select id="codeType">
+                                                <option value="CODE128">Código de Barras (CODE128)</option>
+                                                <option value="EAN13">Código de Barras (EAN13)</option>
+                                                <option value="EAN8">Código de Barras (EAN8)</option>
+                                                <option value="UPC">Código de Barras (UPC)</option>
+                                                <option value="CODE39">Código de Barras (CODE39)</option>
+                                                <option value="QRCODE">QR Code</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="column is-3">
+                                <div class="field">
+                                    <label class="label">&nbsp;</label>
+                                    <div class="control">
+                                        <button type="submit" class="button is-primary is-fullwidth" id="addBtn">
+                                            <span class="icon">
+                                                <i class="fas fa-plus"></i>
+                                            </span>
+                                            <span id="btnText">Adicionar</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ações e Importar/Exportar -->
+        <div class="columns is-centered">
+            <div class="column is-10">
+                <div class="box">
+                    <div class="columns is-mobile is-multiline">
+                        <div class="column is-12-mobile is-6-tablet">
+                            <div class="buttons">
+                                <button class="button is-info" onclick="selectAll()">
+                                    <span class="icon"><i class="fas fa-check-double"></i></span>
+                                    <span>Selecionar Todos</span>
+                                </button>
+                                <button class="button is-warning" onclick="deleteSelected()">
+                                    <span class="icon"><i class="fas fa-trash"></i></span>
+                                    <span>Excluir Selecionados</span>
+                                </button>
+                                <button class="button is-success" onclick="printSelected()">
+                                    <span class="icon"><i class="fas fa-print"></i></span>
+                                    <span>Imprimir</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="column is-12-mobile is-6-tablet">
+                            <div class="buttons is-right">
+                                <div class="file is-info">
+                                    <label class="file-label">
+                                        <input class="file-input" type="file" id="importFile" accept=".csv,.xlsx,.xls">
+                                        <span class="file-cta">
+                                            <span class="file-icon">
+                                                <i class="fas fa-upload"></i>
+                                            </span>
+                                            <span class="file-label">Importar</span>
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="dropdown" id="exportDropdown">
+                                    <div class="dropdown-trigger">
+                                        <button class="button is-link" onclick="toggleExport()">
+                                            <span class="icon"><i class="fas fa-download"></i></span>
+                                            <span>Exportar</span>
+                                            <span class="icon is-small">
+                                                <i class="fas fa-angle-down"></i>
+                                            </span>
+                                        </button>
+                                    </div>
+                                    <div class="dropdown-menu">
+                                        <div class="dropdown-content">
+                                            <a class="dropdown-item" onclick="exportData('csv')">
+                                                <span class="icon"><i class="fas fa-file-csv"></i></span>
+                                                <span>Exportar CSV</span>
+                                            </a>
+                                            <a class="dropdown-item" onclick="exportData('excel')">
+                                                <span class="icon"><i class="fas fa-file-excel"></i></span>
+                                                <span>Exportar Excel</span>
+                                            </a>
+                                            <a class="dropdown-item" onclick="exportData('pdf')">
+                                                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                                                <span>Exportar PDF</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Lista de Produtos -->
+        <div class="columns is-centered">
+            <div class="column is-10">
+                <div class="box">
+                    <h2 class="title is-4">
+                        <i class="fas fa-list"></i> Lista de Produtos (<span id="productCount">0</span>)
+                    </h2>
+                    
+                    <div class="product-list" id="productList">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p class="title is-5">Nenhum produto adicionado</p>
+                            <p class="subtitle is-6">Adicione produtos usando o formulário acima</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Área de Impressão (oculta) -->
+    <div class="print-page" id="printArea"></div>
+    
+   <script src="./script.js"></script>
+</body>
+</html>
