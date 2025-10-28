@@ -10,6 +10,7 @@
                 renderProducts();
             }
         });
+    
         
         // Salvar produtos no localStorage
         function saveProducts() {
